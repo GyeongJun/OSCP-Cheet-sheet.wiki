@@ -1,3 +1,15 @@
+# GPO(Group Policy Objects)
+
+---
+
+## 그거
+커버로스 기본 정책 확인
+Get-ADDefaultDomainPasswordPolicy
+ -> Kerberos Preauthentication가 활성화되지 않은 경우 DoesNotRequirePreAuth 설정이 된 계정이 있을 수 있음
+
+
+\
+
 • 기본 도메인 정책 – 비밀번호 정책, 계정 잠금 정책, 케베로스 정책의 세 가지 주요 영역에 대해 도메인의 모든 사용자와 컴퓨터를 위한 기준 설정을 수립합니다.
 
 • 기본 도메인 컨트롤러 정책 – 도메인의 모든 도메인 컨트롤러에 대한 기준 보안 및 감사 설정을 수립합니다.
@@ -49,13 +61,12 @@ Get-ADObject -LDAPFilter "(objectClass=rsopPolicySetting)" -SearchBase $Computer
 
 
 
+- 모든 GPO 확인
 
-- 모든 그룹 폴리시 개체 확인
-Get-ADObject -SearchBase "DC=htb,DC=local" -LDAPFilter "(objectClass=groupPolicyContainer)"
+`Get-ADObject -SearchBase "DC=htb,DC=local" -LDAPFilter "(objectClass=groupPolicyContainer)"`
 
+`Get-ADObject -LDAPFilter "(objectClass=groupPolicyContainer)" -SearchBase "CN=Policies,CN=System,DC=contoso,DC=com" | Select Name,DistinguishedName`
 
-
-Get-ADObject -LDAPFilter "(objectClass=groupPolicyContainer)" -SearchBase "CN=Policies,CN=System,DC=contoso,DC=com" | Select Name,DistinguishedName
 ```
 Name               DistinguishedName
 ----               -----------------
@@ -66,67 +77,68 @@ IT Policy               CN={6AC1786C-016F-11D2-945F-00C04FB984F9},CN=Policies,CN
 
 
 권한
-(Get-Acl "AD:DC=htb,DC=local").Access | Format-Table IdentityReference,AccessControlType,ActiveDirectoryRights
-(Get-Acl "AD:CN=svc-alfresco,OU=Service Accounts,DC=htb,DC=local").Access | Format-Table IdentityReference,AccessControlType,ActiveDirectoryRights
 
+`(Get-Acl "AD:DC=htb,DC=local").Access | Format-Table IdentityReference,AccessControlType,ActiveDirectoryRights`
 
-dsacls "DC=htb,DC=local"
-
+`(Get-Acl "AD:CN=svc-alfresco,OU=Service Accounts,DC=htb,DC=local").Access | Format-Table IdentityReference,AccessControlType,ActiveDirectoryRights`
 
 - WriteDacl 권한 확인
-`(Get-Acl  "AD:CN=svc-alfresco,OU=Service Accounts,DC=htb,DC=local").Access | Where-Object { $_.ActiveDirectoryRights -match "WriteDacl" }`
 
-```
-ActiveDirectoryRights : CreateChild, DeleteChild, Self, WriteProperty, ExtendedRight, Delete, GenericRead, WriteDacl, WriteOwner
-InheritanceType       : None
-ObjectType            : 00000000-0000-0000-0000-000000000000
-InheritedObjectType   : 00000000-0000-0000-0000-000000000000
-ObjectFlags           : None
-AccessControlType     : Allow
-IdentityReference     : BUILTIN\Administrators
-IsInherited           : False
-InheritanceFlags      : None
-PropagationFlags      : None
+  `(Get-Acl  "AD:CN=svc-alfresco,OU=Service Accounts,DC=htb,DC=local").Access | Where-Object { $_.ActiveDirectoryRights -match "WriteDacl" }`
 
-ActiveDirectoryRights : CreateChild, DeleteChild, Self, WriteProperty, ExtendedRight, GenericRead, WriteDacl, WriteOwner
-InheritanceType       : None
-ObjectType            : 00000000-0000-0000-0000-000000000000
-InheritedObjectType   : 00000000-0000-0000-0000-000000000000
-ObjectFlags           : None
-AccessControlType     : Allow
-IdentityReference     : HTB\Domain Admins
-IsInherited           : False
-InheritanceFlags      : None
-PropagationFlags      : None
-
-ActiveDirectoryRights : CreateChild, DeleteChild, Self, WriteProperty, ExtendedRight, GenericRead, WriteDacl, WriteOwner
-InheritanceType       : None
-ObjectType            : 00000000-0000-0000-0000-000000000000
-InheritedObjectType   : 00000000-0000-0000-0000-000000000000
-ObjectFlags           : None
-AccessControlType     : Allow
-IdentityReference     : HTB\Enterprise Admins
-IsInherited           : False
-InheritanceFlags      : None
-PropagationFlags      : None
-
-ActiveDirectoryRights : WriteDacl
-InheritanceType       : Descendents
-ObjectType            : 00000000-0000-0000-0000-000000000000
-InheritedObjectType   : bf967a9c-0de6-11d0-a285-00aa003049e2
-ObjectFlags           : InheritedObjectAceTypePresent
-AccessControlType     : Allow
-IdentityReference     : HTB\Exchange Trusted Subsystem
-IsInherited           : False
-InheritanceFlags      : ContainerInherit
-PropagationFlags      : InheritOnly
-```
+  ```
+  ActiveDirectoryRights : CreateChild, DeleteChild, Self, WriteProperty, ExtendedRight, Delete, GenericRead, WriteDacl, WriteOwner
+  InheritanceType       : None
+  ObjectType            : 00000000-0000-0000-0000-000000000000
+  InheritedObjectType   : 00000000-0000-0000-0000-000000000000
+  ObjectFlags           : None
+  AccessControlType     : Allow
+  IdentityReference     : BUILTIN\Administrators
+  IsInherited           : False
+  InheritanceFlags      : None
+  PropagationFlags      : None
+  
+  ActiveDirectoryRights : CreateChild, DeleteChild, Self, WriteProperty, ExtendedRight, GenericRead, WriteDacl, WriteOwner
+  InheritanceType       : None
+  ObjectType            : 00000000-0000-0000-0000-000000000000
+  InheritedObjectType   : 00000000-0000-0000-0000-000000000000
+  ObjectFlags           : None
+  AccessControlType     : Allow
+  IdentityReference     : HTB\Domain Admins
+  IsInherited           : False
+  InheritanceFlags      : None
+  PropagationFlags      : None
+  
+  ActiveDirectoryRights : CreateChild, DeleteChild, Self, WriteProperty, ExtendedRight, GenericRead, WriteDacl, WriteOwner
+  InheritanceType       : None
+  ObjectType            : 00000000-0000-0000-0000-000000000000
+  InheritedObjectType   : 00000000-0000-0000-0000-000000000000
+  ObjectFlags           : None
+  AccessControlType     : Allow
+  IdentityReference     : HTB\Enterprise Admins
+  IsInherited           : False
+  InheritanceFlags      : None
+  PropagationFlags      : None
+  
+  ActiveDirectoryRights : WriteDacl
+  InheritanceType       : Descendents
+  ObjectType            : 00000000-0000-0000-0000-000000000000
+  InheritedObjectType   : bf967a9c-0de6-11d0-a285-00aa003049e2
+  ObjectFlags           : InheritedObjectAceTypePresent
+  AccessControlType     : Allow
+  IdentityReference     : HTB\Exchange Trusted Subsystem
+  IsInherited           : False
+  InheritanceFlags      : ContainerInherit
+  PropagationFlags      : InheritOnly
+  ```
 
 
 # 관리자 목록 확인
 Get-ADGroupMember -Identity "Administrators"
 
 
-
 Get-ADObject -Filter * -Properties nTSecurityDescriptor | ForEach-Object { (Get-Acl -Path "AD:$($_.DistinguishedName)").Access | Where-Object { $_.IdentityReference -match $UserOrGroup } }
 
+
+# 비밀번호 가져오기
+Get-ADComputer -Filter * -Property 'ms-Mcs-AdmPwd'
